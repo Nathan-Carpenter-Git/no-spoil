@@ -1,23 +1,24 @@
-/* Colors come from the logo: indigo, coral, and grey for "off". */
+/* Charcoal and coral, like a scoreboard. Coral marks what's hidden. */
 :root {
   color-scheme: light dark;
-  --indigo: #3a3fa8;
-  --indigo-deep: #262a7a;
+  --ink: #1b1c20;
   --coral: #ff7a59;
-  --bg: #fbfaf8;
-  --fg: #1d1e2c;
-  --muted: #8a8b99;
-  --line: #ecebe6;
-  --pill-off: #e7e6e1;
+  --header: #1b1c20;
+  --bg: #faf9f6;
+  --fg: #1b1c20;
+  --muted: #8b8a85;
+  --line: #ebe9e3;
+  --pill-off: #e8e6df;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17182a;
-    --fg: #ecebf5;
-    --muted: #8d8fa8;
-    --line: #26283e;
-    --pill-off: #2a2c45;
+    --header: #0f1012;
+    --bg: #1b1c20;
+    --fg: #efeee9;
+    --muted: #8e8d88;
+    --line: #2a2b30;
+    --pill-off: #2c2d33;
   }
 }
 
@@ -41,18 +42,19 @@ header {
   align-items: center;
   gap: 11px;
   padding: 14px 14px 14px 12px;
-  background: linear-gradient(135deg, #4a4fc4, var(--indigo-deep));
+  border-bottom: 3px solid var(--coral);
+  background: var(--header);
   color: #fff;
   transition: filter 0.2s;
 }
 
 body.off header {
-  filter: grayscale(1) brightness(1.05);
+  border-bottom-color: var(--muted);
 }
 
 #logo {
   border-radius: 9px;
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.12);
 }
 
 .title {
@@ -139,7 +141,7 @@ body.off ul {
 
 input:checked + .pill {
   background: var(--coral);
-  color: var(--indigo-deep);
+  color: var(--ink);
 }
 
 input:checked + .pill::before {
@@ -152,16 +154,16 @@ input:focus-visible + .pill,
   outline-offset: 2px;
 }
 
-/* The main switch sits on the indigo header. */
+/* The main switch sits on the dark header. */
 .power .pill {
   min-width: 48px;
-  background: rgb(255 255 255 / 0.16);
-  color: rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.8);
 }
 
 .power input:checked + .pill {
-  background: #fff;
-  color: var(--indigo-deep);
+  background: var(--coral);
+  color: var(--ink);
 }
 
 /* Three pills in a row for the player time. */
@@ -187,7 +189,7 @@ input:focus-visible + .pill,
 
 .segmented input:checked + span {
   background: var(--coral);
-  color: var(--indigo-deep);
+  color: var(--ink);
 }
 
 /* ---- Footer ------------------------------------------------------------ */
