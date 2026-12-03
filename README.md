@@ -28,11 +28,11 @@ You can still seek with the keyboard: the arrow keys move 5 seconds, J and L mov
 
 Click the no-spoil button in the toolbar to open its settings:
 
-* **The main switch** turns no-spoil off and on.
+* **On / Off** in the header turns no-spoil off and on.
 While it's off, the toolbar icon turns grey and shows an "OFF" badge.
 **Alt+Shift+H** flips it without opening the popup.
-* **Time in the player:** Hide, **Elapsed only** (shows "1:02" but not "/ 13:16"), or Show.
-* **Progress bars**, **Video lengths on thumbnails**, **Watched bar on thumbnails** and **Chapters** each have their own switch.
+* **Player time:** Hidden, **Elapsed** (shows "1:02" but not "/ 13:16"), or Shown.
+* **Progress bars**, **Thumbnail lengths**, **Watched bar** and **Chapters** each switch between Hidden and Shown.
 
 Changes apply to open YouTube tabs instantly, without a reload.
 

@@ -167,13 +167,13 @@ test.describe('settings popup', () => {
 
   const openPopup = async (context: BrowserContext, background: Worker) => {
     const popup = await context.newPage();
-    await popup.setViewportSize({ width: 340, height: 600 });
+    await popup.setViewportSize({ width: 316, height: 400 });
     await popup.goto(new URL('popup/popup.html', background.url()).href);
     await expect(popup.locator('#enabled')).toBeChecked();
     return popup;
   };
   const setting = (popup: Page, name: string) => popup.locator('li label').filter({ hasText: name });
-  const playerTime = (popup: Page, choice: 'Hide' | 'Elapsed only' | 'Show') =>
+  const playerTime = (popup: Page, choice: 'Hidden' | 'Elapsed' | 'Shown') =>
     popup.locator('.segmented label').filter({ hasText: new RegExp(`^${choice}$`) }).click();
   const thumbnailBadges = (page: Page) =>
     page.locator('#secondary yt-thumbnail-badge-view-model, #secondary ytd-thumbnail-overlay-time-status-renderer').filter({ visible: true });
@@ -182,10 +182,10 @@ test.describe('settings popup', () => {
     const badge = () => background.evaluate(() => chrome.action.getBadgeText({}));
     const popup = await openPopup(context, background);
     await settled(popup);
-    await popup.screenshot(shot('popup-on'));
+    await popup.locator('body').screenshot(shot('popup-on'));
     await popup.emulateMedia({ colorScheme: 'dark' });
     await settled(popup);
-    await popup.screenshot(shot('popup-on-dark'));
+    await popup.locator('body').screenshot(shot('popup-on-dark'));
     await popup.emulateMedia({ colorScheme: 'light' });
 
     await popup.locator('header .switch').click();
@@ -193,7 +193,7 @@ test.describe('settings popup', () => {
     await expect(popup.locator('input[data-setting]').first()).toBeDisabled();
     await expect.poll(badge).toBe('OFF');
     await settled(popup);
-    await popup.screenshot(shot('popup-off'));
+    await popup.locator('body').screenshot(shot('popup-off'));
 
     await page.bringToFront();
     await revealPlayerControls(page);
@@ -217,7 +217,7 @@ test.describe('settings popup', () => {
   test('each setting shows only its own group', async ({ context, page, background }) => {
     const popup = await openPopup(context, background);
 
-    await playerTime(popup, 'Show');
+    await playerTime(popup, 'Shown');
     await page.bringToFront();
     await revealPlayerControls(page);
     await expect(page.locator('.ytp-time-display')).toBeVisible();
@@ -229,7 +229,7 @@ test.describe('settings popup', () => {
     await expect(page.locator('.ytp-progress-bar-container')).toBeVisible();
     await expect(page.locator('.ytp-chapter-container').filter({ visible: true })).toHaveCount(0);
 
-    await setting(popup, 'Video lengths on thumbnails').click();
+    await setting(popup, 'Thumbnail lengths').click();
     await expect.poll(() => thumbnailBadges(page).count()).toBeGreaterThan(3);
     await expect(page.locator('ytd-macro-markers-list-item-renderer').filter({ visible: true })).toHaveCount(0);
 
@@ -238,7 +238,7 @@ test.describe('settings popup', () => {
     await expect(page.locator('ytd-macro-markers-list-item-renderer').filter({ visible: true }).first()).toBeVisible();
 
     // Turning one back on hides just that group again.
-    await playerTime(popup, 'Hide');
+    await playerTime(popup, 'Hidden');
     await revealPlayerControls(page);
     await expect(page.locator('.ytp-time-display')).toBeHidden();
     await expect(page.locator('.ytp-progress-bar-container')).toBeVisible();
@@ -249,25 +249,25 @@ test.describe('settings popup', () => {
     await expect(popup.locator('input[name="playerTime"][value="hide"]')).toBeChecked();
 
     // Switch YouTube to "time remaining" first, which it remembers.
-    await playerTime(popup, 'Show');
+    await playerTime(popup, 'Shown');
     await page.bringToFront();
     await revealPlayerControls(page);
     await page.locator('.ytp-time-contents').click();
     await expect(page.locator('.ytp-time-current')).toHaveText(/^-/);
 
     // Time remaining gives the length away, so it stays hidden.
-    await playerTime(popup, 'Elapsed only');
+    await playerTime(popup, 'Elapsed');
     await revealPlayerControls(page);
     await expect(page.locator('.ytp-time-display')).toBeVisible();
     await expect(page.locator('.ytp-time-current')).toBeHidden();
     await expect(page.locator('.ytp-time-duration')).toBeHidden();
 
     // Back to counting up: the elapsed time shows, and clicking can't flip it.
-    await playerTime(popup, 'Show');
+    await playerTime(popup, 'Shown');
     await revealPlayerControls(page);
     await page.locator('.ytp-time-contents').click();
     await expect(page.locator('.ytp-time-current')).not.toHaveText(/^-/);
-    await playerTime(popup, 'Elapsed only');
+    await playerTime(popup, 'Elapsed');
     await page.locator('#movie_player').focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
@@ -283,7 +283,7 @@ test.describe('settings popup', () => {
     expect(leaks).toEqual([]);
     await page.locator('#movie_player').screenshot(shot('player-elapsed-only'));
     await settled(popup);
-    await popup.screenshot(shot('popup-elapsed'));
+    await popup.locator('body').screenshot(shot('popup-elapsed'));
   });
 
   test('keyboard shortcut and popup stay in step', async ({ context, page, background }) => {
@@ -291,7 +291,7 @@ test.describe('settings popup', () => {
     // Same function the Alt+Shift+H command calls.
     await background.evaluate(() => (globalThis as unknown as { toggle: () => Promise<void> }).toggle());
     await expect(popup.locator('#enabled')).not.toBeChecked();
-    await expect(popup.locator('#status')).toHaveText('Off. YouTube shows everything.');
+    await expect(popup.locator('#status')).toHaveText('Off. Everything shows.');
     await expect(popup.locator('#shortcut')).toContainText('Alt+Shift+H');
     await revealPlayerControls(page);
     await expect(page.locator('.ytp-time-display')).toBeVisible();

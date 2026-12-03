@@ -1,23 +1,23 @@
+/* Colors come from the logo: indigo, coral, and grey for "off". */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1f1f1f;
-  --muted: #5f6368;
-  --line: #e3e3e8;
-  --accent: #4a4fc4;
-  --track-off: #c4c7cc;
-  --thumb: #ffffff;
+  --indigo: #3a3fa8;
+  --indigo-deep: #262a7a;
+  --coral: #ff7a59;
+  --bg: #fbfaf8;
+  --fg: #1d1e2c;
+  --muted: #8a8b99;
+  --line: #ecebe6;
+  --pill-off: #e7e6e1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #202124;
-    --fg: #e8eaed;
-    --muted: #9aa0a6;
-    --line: #3c4043;
-    --accent: #8f93ff;
-    --track-off: #5f6368;
-    --thumb: #f1f3f4;
+    --bg: #17182a;
+    --fg: #ecebf5;
+    --muted: #8d8fa8;
+    --line: #26283e;
+    --pill-off: #2a2c45;
   }
 }
 
@@ -28,185 +28,166 @@
 }
 
 body {
-  width: 340px;
+  width: 316px;
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
+
+/* ---- Header ------------------------------------------------------------ */
 
 header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 11px;
+  padding: 14px 14px 14px 12px;
+  background: linear-gradient(135deg, #4a4fc4, var(--indigo-deep));
+  color: #fff;
+  transition: filter 0.2s;
+}
+
+body.off header {
+  filter: grayscale(1) brightness(1.05);
+}
+
+#logo {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
 }
 
 .title {
   flex: 1;
-  min-width: 0;
 }
 
 h1 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 #status {
-  color: var(--muted);
-  font-size: 12px;
+  opacity: 0.75;
+  font-size: 11.5px;
 }
 
-main {
-  padding: 12px 16px 8px;
-}
-
-h2 {
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+/* ---- Rows -------------------------------------------------------------- */
 
 ul {
   list-style: none;
+  padding: 4px 14px;
 }
 
 li + li {
   border-top: 1px solid var(--line);
 }
 
-li > label {
+li > label,
+li.choice {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 10px 0;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
 }
 
-.text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+li > label {
+  cursor: pointer;
 }
 
 .name {
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.hint {
-  color: var(--muted);
-  font-size: 12px;
+body.off ul {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
-/* ---- Segmented control (time in the player) ---------------------------- */
+/* ---- Pills ------------------------------------------------------------- */
 
-li.choice {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 0;
+/* A checkbox drawn as a pill that says what it does: "Hidden" or "Shown". */
+.switch {
+  position: relative;
+  flex: none;
 }
 
-.segmented {
-  display: flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--line);
-}
-
-.segmented label {
-  flex: 1;
-  cursor: pointer;
-}
-
+.switch input,
 .segmented input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
+.pill {
+  display: block;
+  min-width: 62px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pill-off);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pill::before {
+  content: attr(data-off);
+}
+
+input:checked + .pill {
+  background: var(--coral);
+  color: var(--indigo-deep);
+}
+
+input:checked + .pill::before {
+  content: attr(data-on);
+}
+
+input:focus-visible + .pill,
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* The main switch sits on the indigo header. */
+.power .pill {
+  min-width: 48px;
+  background: rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.85);
+}
+
+.power input:checked + .pill {
+  background: #fff;
+  color: var(--indigo-deep);
+}
+
+/* Three pills in a row for the player time. */
+.segmented {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--pill-off);
+}
+
 .segmented span {
   display: block;
-  padding: 4px 0;
-  border-radius: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .segmented input:checked + span {
-  background: var(--bg);
-  color: var(--fg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-}
-
-.segmented input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* While no-spoil is off, the individual settings don't apply. */
-body.off main {
-  opacity: 0.45;
-}
-
-body.off main label,
-body.off main .switch,
-body.off main .segmented label {
-  cursor: default;
-}
-
-/* ---- Switch ------------------------------------------------------------ */
-
-.switch {
-  position: relative;
-  flex: none;
-  cursor: pointer;
-}
-
-.switch input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-
-.track {
-  display: block;
-  width: 36px;
-  height: 20px;
-  border-radius: 10px;
-  background: var(--track-off);
-  transition: background 0.15s;
-}
-
-.thumb {
-  display: block;
-  width: 16px;
-  height: 16px;
-  margin: 2px;
-  border-radius: 50%;
-  background: var(--thumb);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  transition: transform 0.15s;
-}
-
-.switch input:checked + .track {
-  background: var(--accent);
-}
-
-.switch input:checked + .track .thumb {
-  transform: translateX(16px);
-}
-
-.switch input:focus-visible + .track {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--coral);
+  color: var(--indigo-deep);
 }
 
 /* ---- Footer ------------------------------------------------------------ */
@@ -215,27 +196,28 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 16px;
+  padding: 9px 14px 11px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 kbd {
-  padding: 1px 5px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  color: var(--fg);
   font: inherit;
+  font-weight: 600;
 }
 
 .link {
   border: none;
   background: none;
-  color: var(--accent);
+  color: var(--muted);
   font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
 }
 
 .link:hover {
-  text-decoration: underline;
+  color: var(--fg);
 }

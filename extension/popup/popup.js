@@ -18,8 +18,8 @@ function render(settings) {
   }
   document.body.classList.toggle('off', !settings.enabled);
   document.getElementById('status').textContent = settings.enabled
-    ? 'Hiding video lengths on YouTube'
-    : 'Off. YouTube shows everything.';
+    ? 'Hiding video lengths'
+    : 'Off. Everything shows.';
   document.getElementById('logo').src = settings.enabled ? '../icons/on-48.png' : '../icons/off-48.png';
 }
 
@@ -44,7 +44,7 @@ chrome.commands.getAll().then((commands) => {
   const { shortcut } = commands.find((c) => c.name === 'toggle') ?? {};
   const label = document.getElementById('shortcut');
   if (shortcut) {
-    label.append('Turn on or off with ');
+    label.append('On/off: ');
     const kbd = document.createElement('kbd');
     kbd.textContent = shortcut;
     label.append(kbd);
