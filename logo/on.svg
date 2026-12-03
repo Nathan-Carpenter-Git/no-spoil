@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a4fc4"/>
+      <stop offset="1" stop-color="#262a7a"/>
+    </linearGradient>
+    <!-- Cuts a gap out of the stopwatch around the slash. -->
+    <mask id="gap">
+      <rect width="128" height="128" fill="#fff"/>
+      <line x1="27" y1="108" x2="101" y2="34" stroke="#000" stroke-width="22" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <g mask="url(#gap)" fill="#fff">
+    <rect x="54" y="17" width="20" height="10" rx="3"/>
+    <rect x="60" y="24" width="8" height="10"/>
+    <circle cx="64" cy="71" r="35" fill="none" stroke="#fff" stroke-width="9"/>
+    <path d="M55 55 L80 71 L55 87 Z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <line x1="27" y1="108" x2="101" y2="34" stroke="#ff7a59" stroke-width="10" stroke-linecap="round"/>
+</svg>

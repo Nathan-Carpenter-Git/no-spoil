@@ -1,0 +1,67 @@
+/*
+ * no-spoil: hide everything on YouTube that reveals how long a video is.
+ *
+ * YouTube runs several versions of its markup at once (A/B tests), so most
+ * items list both the older ytd-* element and the newer *-view-model one.
+ * Everything here is checked against live YouTube by test/e2e.
+ *
+ * All rules sit inside one block that toggle.js switches off by setting
+ * data-no-spoil-off on <html>. Without that attribute everything is hidden,
+ * so the page never shows a time while the setting is still loading.
+ */
+
+html:not([data-no-spoil-off]) {
+  /* ---- Player: time display, progress bar, chapter title ----------------- */
+
+  /* "1:02 / 13:16" next to the volume control. */
+  .ytp-time-display,
+  /* Progress bar, buffered bar, scrubber, chapter segments and hover preview. */
+  .ytp-progress-bar-container,
+  .ytp-tooltip,
+  /* Chapter title next to the time ("Intro >"). */
+  .ytp-chapter-container,
+  /* Hover previews on thumbnails use their own, newer controls. */
+  yt-inline-player-controls .ytInlinePlayerControlsTimeDisplay,
+  yt-progress-bar {
+    display: none !important;
+  }
+
+  /* ---- Thumbnails: duration badges and the red "watched" bar ------------- */
+
+  /* Older markup. Live streams have no length, so their LIVE badge stays. */
+  ytd-thumbnail-overlay-time-status-renderer:not([overlay-style="LIVE"]),
+  /* Newer markup, in either of the overlay slots YouTube currently uses. */
+  :is(yt-thumbnail-bottom-overlay-view-model, yt-thumbnail-overlay-badge-view-model)
+    yt-thumbnail-badge-view-model:not(:has(.ytBadgeShapeLive)),
+  /* How much of a video you've watched, as a share of its length. */
+  ytd-thumbnail-overlay-resume-playback-renderer,
+  yt-thumbnail-overlay-progress-bar-view-model {
+    display: none !important;
+  }
+
+  /* ---- Chapters ---------------------------------------------------------- */
+
+  /* Chapter cards under the description. */
+  ytd-horizontal-card-list-renderer:has(ytd-macro-markers-list-item-renderer),
+  /* Chapters / Key moments side panel. */
+  ytd-engagement-panel-section-list-renderer[target-id^="engagement-panel-macro-markers"],
+  /* "Chapters" / "Matching chapter" row in search results. */
+  yt-expandable-metadata-view-model,
+  ytd-expandable-metadata-renderer,
+  /* Timestamp links in search result snippets ("2:51 · Battery life"). */
+  ytd-video-renderer [class*="metadata-snippet-container"] #time {
+    display: none !important;
+  }
+
+  /*
+   * Timestamp links written in the description ("2:01 Battery life").
+   * The first one ("0:00") links to the video without a "&t=", so in a
+   * description that has timestamps, also hide plain links back to a video.
+   */
+  ytd-watch-metadata #description a[href*="&t="],
+  ytd-watch-metadata #description:has(a[href*="&t="]) a[href^="/watch?v="]:not([href*="&"]),
+  /* Timestamp links are also labelled for screen readers ("0 seconds", "2 minutes, 1 second"), in English. */
+  ytd-watch-metadata #description a[href^="/watch?v="]:is([aria-label$=" second"], [aria-label$=" seconds"]) {
+    display: none !important;
+  }
+}
