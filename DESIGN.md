@@ -1,7 +1,7 @@
 # no-spoil: design
 
 A tiny browser extension for Chrome and Firefox that hides every time and progress bar on YouTube, so you can't tell how long a video is.
-A toolbar button turns it on and off.
+A toolbar popup turns it on and off and picks what to hide.
 
 ## Scope
 
@@ -26,10 +26,10 @@ CSS can't pick a timestamp out of plain text, so a snippet like "Chapters: 00:00
 
 Seeking still works with the keyboard: the arrow keys move 5 seconds, J and L move 10 seconds, and the number keys jump to 0% to 90%.
 
-## Approach: CSS, plus a switch
+## Approach: CSS, plus settings
 
 All the hiding is done by one stylesheet injected into youtube.com.
-A few lines of JavaScript add an on/off switch, and nothing else.
+A little JavaScript applies the settings, and nothing else.
 
 * `run_at: document_start` puts the stylesheet in place before YouTube draws anything, so times never flash on screen.
 * YouTube is a single page app, but plain CSS rules apply to new elements automatically, so navigation and infinite scroll need no extra code.
@@ -39,30 +39,58 @@ no-spoil/
   extension/
     manifest.json   MV3, shared by Chrome and Firefox
     hide.css        every selector, grouped and commented by what it hides
-    toggle.js       content script: follows the on/off setting on each page
-    background.js   toolbar button and shortcut: flips the setting
+    settings.js     the settings, their defaults and the attributes they control
+    toggle.js       content script: applies the settings to each page, live
+    background.js   toolbar icon state, the shortcut, connecting already open tabs
+    popup/          the settings popup
     icons/          rendered from logo/ by npm run icons
   logo/             source SVGs for the on and off icons
   scripts/          icon rendering
   test/e2e/         Playwright tests against live YouTube
 ```
 
-### The on/off switch
+### Settings
 
-Clicking the toolbar button, or pressing Alt+Shift+N, flips one setting, `enabled`, in `chrome.storage.local`.
+The popup saves each setting to `chrome.storage.local` as soon as it changes:
 
-* Every rule in `hide.css` sits inside `html:not([data-no-spoil-off]) { ... }`.
-* `toggle.js` runs on each YouTube page, reads the setting and sets or removes `data-no-spoil-off` on `<html>`.
-It listens for changes, so open tabs switch instantly without a reload.
+| Setting | Values | Default |
+|---|---|---|
+| `enabled` | on, off | on |
+| `playerTime` | `hide`, `elapsed`, `show` | `hide` |
+| `progressBar`, `durations`, `watchedBar`, `chapters` | hide, show | hide |
+
+Alt+Shift+H flips `enabled` without opening the popup.
+(Chrome refuses to assign Alt+Shift+N to extensions, so that one can't be used.)
+
+* `hide.css` groups its rules by setting.
+Each group sits inside `html:not([data-no-spoil-off])` and also `:not()` its own attribute, such as `data-no-spoil-show-durations`.
+* `toggle.js` runs on each YouTube page, reads the settings and puts the matching attributes on `<html>` (see `settings.js`).
+It listens for changes, so open tabs update instantly without a reload.
 * `background.js` swaps the toolbar icon between the colored and grey versions and shows an "OFF" badge while off.
 
 This fails closed.
-The stylesheet hides everything until `toggle.js` has read the setting and said otherwise, so a slow or broken script never reveals a time.
+Every attribute relaxes the hiding, so the stylesheet hides everything until `toggle.js` has read the settings, and a slow or broken script never reveals a time.
 
-The setting lives in `storage.local`, not `storage.sync`, so turning it off on one computer doesn't turn it off on another.
+"Elapsed only" hides the " / 13:16" part of the player time.
+Clicking the time would switch YouTube to time remaining ("-12:14"), which gives the length away, so in this mode the time doesn't respond to clicks.
+YouTube remembers that choice, though, so if the time shows as remaining anyway, it is hidden.
 
-The extension asks for the `storage` permission only, which browsers don't show a warning for.
-It runs on `https://www.youtube.com/*`, and it declares to Firefox that it collects no data.
+The settings live in `storage.local`, not `storage.sync`, so changing them on one computer doesn't change another.
+
+### Tabs open during an install or update
+
+Browsers don't run a newly installed or updated extension's content scripts in tabs that are already open.
+Without help, those tabs would ignore the settings until reloaded.
+On install and update, `background.js` injects `hide.css`, `settings.js` and `toggle.js` into every open YouTube tab.
+`toggle.js` is wrapped in a block so running it twice in a tab is harmless.
+
+### Permissions
+
+* `storage` for the settings.
+* `scripting` and access to `https://www.youtube.com/*`, to connect already open tabs.
+The content scripts need the same site access anyway, so the install prompt doesn't ask for anything more.
+
+The extension declares to Firefox that it collects no data.
 
 The manifest lists the background script both as a Chrome `service_worker` and as Firefox `scripts`.
 Each browser ignores the key it doesn't support, which is the cross-browser pattern MDN recommends.
@@ -84,7 +112,8 @@ The second rule only works in English.
 ## Testing
 
 `npm test` runs Playwright with the unpacked extension in Chromium against real YouTube pages: a watch page with chapters, search, hover previews, a channel's videos tab, a playlist and the home page.
-It also covers theater mode, fullscreen, the mini player, keyboard seeking, moving between videos without a page reload, and turning the extension off and on.
+It also covers theater mode, fullscreen, the mini player, keyboard seeking and moving between videos without a page reload.
+The popup tests open the popup page next to a YouTube tab, click its switches, and check that the tab changes live.
 
 The main check scans every visible text node on the page for a time pattern (`\d+:\d\d`).
 It skips comments, and it skips titles, description text and search snippets unless the time is a timestamp link.

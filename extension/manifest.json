@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "no-spoil",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Hides video lengths, progress bars and chapters on YouTube so you can't tell how long a video is.",
   "minimum_chrome_version": "120",
   "icons": {
@@ -11,16 +11,22 @@
     "128": "icons/on-128.png"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
   ],
   "background": {
     "service_worker": "background.js",
     "scripts": [
+      "settings.js",
       "background.js"
     ]
   },
   "action": {
-    "default_title": "no-spoil is on: click to show video lengths",
+    "default_title": "no-spoil",
+    "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/on-16.png",
       "32": "icons/on-32.png",
@@ -29,9 +35,9 @@
     }
   },
   "commands": {
-    "_execute_action": {
+    "toggle": {
       "suggested_key": {
-        "default": "Alt+Shift+N"
+        "default": "Alt+Shift+H"
       },
       "description": "Turn no-spoil on or off"
     }
@@ -45,6 +51,7 @@
         "hide.css"
       ],
       "js": [
+        "settings.js",
         "toggle.js"
       ],
       "run_at": "document_start",

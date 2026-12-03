@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>no-spoil</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="../settings.js" defer></script>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <img id="logo" src="../icons/on-48.png" width="32" height="32" alt="">
+      <div class="title">
+        <h1>no-spoil</h1>
+        <p id="status">Hiding video lengths on YouTube</p>
+      </div>
+      <label class="switch" title="Turn no-spoil on or off">
+        <input type="checkbox" id="enabled" aria-label="Turn no-spoil on or off">
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </header>
+
+    <main>
+      <h2>What to hide</h2>
+      <ul id="options">
+        <li class="choice">
+          <span class="text">
+            <span class="name" id="player-time-label">Time in the player</span>
+            <span class="hint">"Elapsed only" shows 1:02 but not "/ 13:16"</span>
+          </span>
+          <span class="segmented" role="radiogroup" aria-labelledby="player-time-label">
+            <label><input type="radio" name="playerTime" value="hide"><span>Hide</span></label>
+            <label><input type="radio" name="playerTime" value="elapsed"><span>Elapsed only</span></label>
+            <label><input type="radio" name="playerTime" value="show"><span>Show</span></label>
+          </span>
+        </li>
+        <li>
+          <label>
+            <span class="text">
+              <span class="name">Progress bars</span>
+              <span class="hint">In the player and in thumbnail previews. Seek with the arrow keys, or J and L.</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" data-setting="progressBar">
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <span class="text">
+              <span class="name">Video lengths on thumbnails</span>
+              <span class="hint">Home, search, recommendations, channels and playlists</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" data-setting="durations">
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <span class="text">
+              <span class="name">Watched bar on thumbnails</span>
+              <span class="hint">The red bar showing how much of a video you've seen</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" data-setting="watchedBar">
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <span class="text">
+              <span class="name">Chapters</span>
+              <span class="hint">Chapter names in the player, chapter lists and timestamps in descriptions</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" data-setting="chapters">
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      <span id="shortcut"></span>
+      <button type="button" id="change-shortcut" class="link">Change</button>
+    </footer>
+  </body>
+</html>

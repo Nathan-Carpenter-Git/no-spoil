@@ -1,13 +1,16 @@
-// Turns hide.css on or off on this page, following the saved setting.
-// hide.css hides everything unless <html> has data-no-spoil-off, so until the
-// setting loads the page stays hidden.
+// Applies the saved settings to this page and follows changes live.
+// Wrapped in a block because background.js may inject this file again into
+// tabs that were already open when the extension was installed or updated.
+{
+  const apply = (settings) => {
+    for (const [attribute, on] of Object.entries(NO_SPOIL.attributes(settings))) {
+      document.documentElement.toggleAttribute(attribute, on);
+    }
+  };
 
-const apply = (enabled) => {
-  document.documentElement.toggleAttribute('data-no-spoil-off', enabled === false);
-};
+  NO_SPOIL.load().then(apply);
 
-chrome.storage.local.get('enabled').then(({ enabled }) => apply(enabled));
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && 'enabled' in changes) apply(changes.enabled.newValue);
-});
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local') NO_SPOIL.load().then(apply);
+  });
+}

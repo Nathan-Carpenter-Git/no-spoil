@@ -24,15 +24,21 @@ LIVE badges, titles, view counts, upload dates and comments are left alone.
 
 You can still seek with the keyboard: the arrow keys move 5 seconds, J and L move 10 seconds.
 
-## Turning it on and off
+## Settings
 
-Click the no-spoil button in the toolbar, or press **Alt+Shift+N**.
-Open YouTube tabs switch instantly, without a reload.
-While it's off, the icon turns grey and shows an "OFF" badge.
+Click the no-spoil button in the toolbar to open its settings:
+
+* **The main switch** turns no-spoil off and on.
+While it's off, the toolbar icon turns grey and shows an "OFF" badge.
+**Alt+Shift+H** flips it without opening the popup.
+* **Time in the player:** Hide, **Elapsed only** (shows "1:02" but not "/ 13:16"), or Show.
+* **Progress bars**, **Video lengths on thumbnails**, **Watched bar on thumbnails** and **Chapters** each have their own switch.
+
+Changes apply to open YouTube tabs instantly, without a reload.
 
 In Chrome, extensions start out hidden in the puzzle piece menu.
 Pin no-spoil there to keep the button in the toolbar.
-To change the shortcut, open `chrome://extensions/shortcuts` in Chrome, or "Manage Extension Shortcuts" on the `about:addons` page in Firefox.
+To change the shortcut, use the "Change" link in the popup.
 
 ## Install
 
@@ -47,12 +53,12 @@ no-spoil isn't in the Chrome Web Store or on Firefox Add-ons yet, so install it 
 ## Privacy
 
 no-spoil has no analytics and makes no network requests.
-It runs only on youtube.com, and the only thing it stores is whether it's on or off, on your own computer.
+It runs only on youtube.com, and the only thing it stores is your settings, on your own computer.
 
 ## How it works
 
 Almost all of it is one stylesheet, [`extension/hide.css`](extension/hide.css), injected before YouTube draws the page, so times never flash on screen.
-A few lines of JavaScript handle the on/off switch.
+A little JavaScript handles the settings.
 See [DESIGN.md](DESIGN.md) for the details.
 
 ## Development
