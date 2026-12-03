@@ -11,4 +11,8 @@ export default defineConfig({
     locale: 'en-US',
     viewport: { width: 1400, height: 900 },
   },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'firefox', use: { browserName: 'firefox' } },
+  ],
 });

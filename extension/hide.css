@@ -68,7 +68,10 @@ html:not([data-no-spoil-off]) {
     :is(yt-thumbnail-bottom-overlay-view-model, yt-thumbnail-overlay-badge-view-model)
       yt-thumbnail-badge-view-model:not(:has(.ytBadgeShapeLive)),
     /* The time counting down in a hover preview. */
-    yt-inline-player-controls .ytInlinePlayerControlsTimeDisplay {
+    yt-inline-player-controls .ytInlinePlayerControlsTimeDisplay,
+    /* Suggested videos inside the player: the grid at the end of a video and the one in fullscreen. */
+    .ytp-videowall-still-info-duration,
+    .ytp-modern-videowall-still-info-duration {
       display: none !important;
     }
   }

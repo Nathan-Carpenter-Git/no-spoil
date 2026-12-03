@@ -19,6 +19,7 @@ This covers the normal, theater, fullscreen and mini player views.
 * **Thumbnails everywhere:** home, search, recommendations, channel pages and playlists.
 It hides the duration badge, the time and progress bar in hover previews, and the red "watched" bar.
 * **Chapters:** the chapter cards and side panel, timestamp links in the description, and chapter rows in search results.
+* **Picture in picture:** the browser's picture in picture window has its own progress bar, which no extension can hide, so picture in picture is blocked.
 
 LIVE badges, titles, view counts, upload dates and comments are left alone.
 
@@ -33,6 +34,7 @@ While it's off, the toolbar icon turns grey and shows an "OFF" badge.
 **Alt+Shift+H** flips it without opening the popup.
 * **Player time:** Hidden, **Elapsed** (shows "1:02" but not "/ 13:16"), or Shown.
 * **Progress bars**, **Thumbnail lengths**, **Watched bar** and **Chapters** each switch between Hidden and Shown.
+* **Picture in picture:** Blocked or Allowed.
 
 Changes apply to open YouTube tabs instantly, without a reload.
 
@@ -54,6 +56,9 @@ no-spoil isn't in the Chrome Web Store or on Firefox Add-ons yet, so install it 
 
 no-spoil has no analytics and makes no network requests.
 It runs only on youtube.com, and the only thing it stores is your settings, on your own computer.
+See the [privacy policy](PRIVACY.md).
+
+no-spoil is not affiliated with or endorsed by YouTube or Google.
 
 ## How it works
 
@@ -65,11 +70,14 @@ See [DESIGN.md](DESIGN.md) for the details.
 
 ```sh
 npm install
-npx playwright install chromium
-npm test          # end to end tests against live YouTube, in Chromium
-npm run lint      # validate the extension with Mozilla's web-ext
-npm run firefox   # open Firefox with the extension loaded
-npm run icons     # re-render extension/icons from logo/*.svg
+npx playwright install chromium firefox
+npm test              # end to end tests against live YouTube, in Chromium and Firefox
+npm run test:packaged # the same tests against the store builds
+npm run package       # build the store uploads into dist/
+npm run lint          # build, then validate the Firefox upload with Mozilla's web-ext
+npm run firefox       # open Firefox with the extension loaded
+npm run icons         # re-render extension/icons from logo/*.svg
+npm run store-images  # re-render the store screenshots and promo tile
 ```
 
 YouTube changes its page markup often, and shows different visitors different versions.

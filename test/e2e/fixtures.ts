@@ -1,25 +1,86 @@
-import { test as base, chromium, type BrowserContext, type Page, type Worker } from '@playwright/test';
+import { test as base, chromium, firefox, type BrowserContext, type Page, type Worker } from '@playwright/test';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { FirefoxRemote, freePort } from './firefox-rdp';
 
-const extensionPath = path.resolve(__dirname, '../../extension');
+/**
+ * The extension under test: the development folder, or with PACKAGED=1 the
+ * per-browser store builds from npm run package.
+ */
+const extensionDir = (browser: 'chromium' | 'firefox') =>
+  process.env.PACKAGED
+    ? path.resolve(__dirname, '../../dist', browser === 'chromium' ? 'chrome' : 'firefox')
+    : path.resolve(__dirname, '../../extension');
+const manifest = JSON.parse(readFileSync(path.resolve(__dirname, '../../extension/manifest.json'), 'utf8'));
 
-export const test = base.extend<{ context: BrowserContext; page: Page; background: Worker }>({
-  context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
-      channel: 'chromium',
-      locale: 'en-US',
-      viewport: { width: 1400, height: 900 },
-      args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
-    });
+async function launchChromium(): Promise<BrowserContext> {
+  const extensionPath = extensionDir('chromium');
+  return chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    locale: 'en-US',
+    viewport: { width: 1400, height: 900 },
+    // Videos autoplay; keep the test runs silent.
+    args: ['--mute-audio', `--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+  });
+}
+
+/** Debugging connections to the Firefox behind each test's context. */
+const firefoxRemotes = new WeakMap<BrowserContext, FirefoxRemote>();
+
+async function launchFirefox(): Promise<BrowserContext> {
+  const port = await freePort();
+  const browser = await firefox.launch({
+    args: ['-start-debugger-server', String(port)],
+    firefoxUserPrefs: {
+      'devtools.debugger.remote-enabled': true,
+      'devtools.chrome.enabled': true,
+      'devtools.debugger.prompt-connection': false,
+      // Videos autoplay; keep the test runs silent.
+      'media.volume_scale': '0.0',
+    },
+  });
+  const remote = await FirefoxRemote.connect(port);
+  await remote.installTemporaryAddon(extensionDir('firefox'));
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1400, height: 900 } });
+  firefoxRemotes.set(context, remote);
+  context.on('close', () => {
+    remote.close();
+    browser.close();
+  });
+  return context;
+}
+
+export const test = base.extend<{
+  context: BrowserContext;
+  page: Page;
+  background: Worker;
+  extensionUrl: string;
+  firefoxAddon: { evaluate: (code: string) => Promise<unknown> };
+}>({
+  context: async ({ browserName }, use) => {
+    const context = browserName === 'firefox' ? await launchFirefox() : await launchChromium();
     await use(context);
     await context.close();
   },
   page: async ({ context }, use) => {
     await use(context.pages()[0] ?? (await context.newPage()));
   },
-  /** The extension's background service worker. */
-  background: async ({ context }, use) => {
+  /** The extension's background service worker. Chromium only: Firefox has no service worker. */
+  background: async ({ context, browserName }, use) => {
+    test.skip(browserName !== 'chromium', 'Needs the Chromium service worker');
     await use(context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker')));
+  },
+  /** Base URL of the extension's own pages, such as the popup. Chromium only: Playwright's Firefox can't open them. */
+  extensionUrl: async ({ context, browserName }, use) => {
+    test.skip(browserName !== 'chromium', "Playwright's Firefox can't open extension pages");
+    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    await use(new URL('/', worker.url()).href);
+  },
+  /** Runs code in the extension's background page in Firefox. */
+  firefoxAddon: async ({ context, browserName }, use) => {
+    test.skip(browserName !== 'firefox', 'Firefox only');
+    const remote = firefoxRemotes.get(context)!;
+    await use({ evaluate: (code) => remote.evaluateInAddon(manifest.browser_specific_settings.gecko.id, code) });
   },
 });
 export { expect } from '@playwright/test';

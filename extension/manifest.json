@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "no-spoil",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "Hides video lengths, progress bars and chapters on YouTube so you can't tell how long a video is.",
   "minimum_chrome_version": "120",
   "icons": {
@@ -60,13 +60,16 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "no-spoil@local",
-      "strict_min_version": "142.0",
+      "id": "no-spoil@nathan-carpenter-git.github.io",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

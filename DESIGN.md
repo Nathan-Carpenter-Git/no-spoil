@@ -15,6 +15,8 @@ Hidden:
 * The duration badge on every video tile: home feed, search, sidebar recommendations, channel pages and playlists.
 * The time and progress bar in hover previews on thumbnails.
 * The red "watched" bar on thumbnails, since it shows how far through a video you are.
+* Video lengths in the suggestion grids inside the player: at the end of a video and in fullscreen.
+* Picture in picture, which is blocked, since the browser's own window shows a progress bar.
 
 Not hidden, on purpose:
 
@@ -92,9 +94,18 @@ The content scripts need the same site access anyway, so the install prompt does
 
 The extension declares to Firefox that it collects no data.
 
-The manifest lists the background script both as a Chrome `service_worker` and as Firefox `scripts`.
-Each browser ignores the key it doesn't support, which is the cross-browser pattern MDN recommends.
-`web-ext lint` reports one warning for this, because Firefox ignores `service_worker`.
+### Picture in picture
+
+The browser draws the picture in picture window itself, with its own progress bar, so no stylesheet can reach it.
+Instead, `toggle.js` puts `disablepictureinpicture` on every video while the "Picture in picture" setting is Blocked (the default).
+It catches videos through the `loadedmetadata` event in the capture phase, and leaves picture in picture right away if a video gets there anyway.
+Chrome and Opera refuse picture in picture for such videos, which was checked in a real Opera 141, and Firefox respects it by default.
+
+### Packaging
+
+`extension/manifest.json` lists the background script both as a Chrome `service_worker` and as Firefox `scripts`, so the one folder loads in both browsers during development.
+`npm run package` writes a separate upload for each store into `dist/`, each with only the keys its browser uses.
+`npm run test:packaged` runs the end to end tests against those exact builds.
 
 ## Selectors
 
@@ -111,7 +122,7 @@ The second rule only works in English.
 
 ## Testing
 
-`npm test` runs Playwright with the unpacked extension in Chromium against real YouTube pages: a watch page with chapters, search, hover previews, a channel's videos tab, a playlist and the home page.
+`npm test` runs Playwright with the unpacked extension against real YouTube pages: a watch page with chapters, search, hover previews, a channel's videos tab, a playlist and the home page.
 It also covers theater mode, fullscreen, the mini player, keyboard seeking and moving between videos without a page reload.
 The popup tests open the popup page next to a YouTube tab, click its switches, and check that the tab changes live.
 
@@ -125,5 +136,9 @@ Screenshots of each page are saved to `screenshots/` for a visual check.
 Because the tests use live YouTube, a failure can mean YouTube shipped new markup.
 The failure message names the element that showed a time, which is usually enough to write the new selector.
 
-`npm run lint` validates the extension with Mozilla's `web-ext lint`.
-Playwright can't load extensions into Firefox, so Firefox is checked by hand with `npm run firefox`.
+`npm run lint` validates the Firefox upload with Mozilla's `web-ext lint`.
+
+Every test runs in both Chromium and Firefox.
+Playwright can't load extensions into Firefox, so the tests start Firefox with its remote debugging server and install the extension through it (`test/e2e/firefox-rdp.ts`), as `about:debugging` does.
+Playwright's Firefox can't open extension pages either, so the popup's own tests run in Chromium, and a Firefox test changes the same settings from the extension's background page instead.
+Test browsers are muted, since YouTube autoplays.

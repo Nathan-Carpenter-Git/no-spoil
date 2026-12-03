@@ -13,6 +13,8 @@ var NO_SPOIL = {
     durations: true,
     watchedBar: true,
     chapters: true,
+    /** Block picture in picture: the browser's own window shows a progress bar. */
+    pictureInPicture: true,
   },
 
   /**

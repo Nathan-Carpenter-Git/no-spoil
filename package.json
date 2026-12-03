@@ -1,13 +1,16 @@
 {
   "name": "no-spoil",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Browser extension that hides video lengths, progress bars and chapters on YouTube.",
   "scripts": {
     "test": "playwright test",
-    "lint": "web-ext lint --source-dir extension",
+    "lint": "npm run package && web-ext lint --source-dir dist/firefox",
     "firefox": "web-ext run --source-dir extension --start-url https://www.youtube.com",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "package": "node scripts/package.mjs",
+    "test:packaged": "npm run package && PACKAGED=1 playwright test",
+    "store-images": "node scripts/store-images.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
