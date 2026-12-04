@@ -6,6 +6,12 @@
 
 <p align="center">Hide video lengths on YouTube, so how long a video is can't spoil how it ends.</p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/no-spoil/hdedjeoaipopbgcpckjjfjgkjbfilidm"><b>Add to Chrome</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://addons.mozilla.org/firefox/addon/no-spoil/"><b>Add to Firefox</b></a>
+</p>
+
 ---
 
 Watching a match, a tournament VOD or a story video, and seeing "2:45:12" on the thumbnail tells you whether it goes to a deciding game.
@@ -44,11 +50,15 @@ To change the shortcut, use the "Change" link in the popup.
 
 ## Install
 
-no-spoil isn't in the Chrome Web Store or on Firefox Add-ons yet, so install it from this repository:
+* **Chrome, Edge, Brave and Opera:** [no-spoil on the Chrome Web Store](https://chromewebstore.google.com/detail/no-spoil/hdedjeoaipopbgcpckjjfjgkjbfilidm).
+In Opera, add "Install Chrome Extensions" from the Opera add-ons site first.
+* **Firefox:** [no-spoil on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/no-spoil/).
+
+### From source
 
 1. Download this repository (Code → Download ZIP) and unzip it, or clone it.
 2. Load the `extension` folder:
-   * **Chrome, Edge, Brave:** open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose the `extension` folder.
+   * **Chrome, Edge, Brave, Opera:** open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose the `extension` folder.
    * **Firefox:** open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose `extension/manifest.json`.
    Temporary add-ons are removed when Firefox restarts.
 
